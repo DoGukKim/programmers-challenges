@@ -1,0 +1,14 @@
+WITH RANKED AS (
+    SELECT ID,
+           RANK() OVER (ORDER BY SIZE_OF_COLONY DESC)
+             / COUNT(*) OVER () * 100 AS PCT
+    FROM ECOLI_DATA
+)
+SELECT ID,
+       CASE WHEN PCT <= 25 THEN 'CRITICAL'
+            WHEN PCT <= 50 THEN 'HIGH'
+            WHEN PCT <= 75 THEN 'MEDIUM'
+            ELSE 'LOW'
+       END AS COLONY_NAME
+FROM RANKED
+ORDER BY ID;
